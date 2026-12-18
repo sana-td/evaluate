@@ -7,6 +7,12 @@
   var params = new URLSearchParams(location.search);
   var current = params.get('c');
 
+  // Safari وكل متصفحات iPhone/iPad لا تحترم هوامش الطباعة، فنستخدم تخطيطاً مرناً لها
+  var ua = navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isSafari = /^((?!chrome|chromium|crios|fxios|edg|android).)*safari/i.test(ua);
+  if (isIOS || isSafari) document.documentElement.classList.add('wk');
+
   if (S.isDemo) { var f = document.createElement('div'); f.className = 'demo-flag'; f.textContent = 'نسخة تجريبية'; document.body.appendChild(f); }
 
   function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); setTimeout(function () { t.classList.remove('show'); }, 2600); }
