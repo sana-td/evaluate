@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a4a38">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة التقييمات | سنا الإبداع</title>
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/admin.css">
+</head>
+<body>
+
+<div class="login" id="login">
+  <form class="login-card" id="loginForm" autocomplete="on">
+    <img src="assets/logo-full.png" alt="سنا الإبداع">
+    <h1>لوحة التقييمات</h1>
+    <p>أدخل كلمة السر للمتابعة</p>
+    <input class="input" type="password" id="key" autocomplete="current-password" required>
+    <button class="btn btn-primary" type="submit" id="loginBtn">دخول</button>
+    <p class="login-err" id="loginErr" role="alert"></p>
+  </form>
+</div>
+
+<div class="admin" id="admin" hidden>
+  <header class="topbar">
+    <div class="topbar-in">
+      <div class="brand"><span class="badge-logo"><img src="assets/logo-mark.png" alt=""></span><div><b>لوحة التقييمات</b><small data-org></small></div></div>
+      <button class="btn btn-ghost on-dark" id="logout">خروج</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card create" id="createCard">
+      <div class="card-head">
+        <span class="step-n">+</span>
+        <div><h2>دورة جديدة</h2><p>اكتب بيانات الدورة، وستحصل فوراً على رابط التقييم لإرساله للمتدربين.</p></div>
+      </div>
+      <form id="createForm" class="grid">
+        <label class="field span2"><span>اسم الدورة <em>*</em></span><input class="input" id="fTitle" required maxlength="120" placeholder="مثال: نحو حياة زوجية مطمئنة"></label>
+        <label class="field span2"><span>اسم المدرب</span><input class="input" id="fTrainer" maxlength="80" placeholder="مثال: د. إبراهيم شقلوف"></label>
+        <label class="field"><span>تاريخ البداية</span><input class="input" type="date" id="fFrom"></label>
+        <label class="field"><span>تاريخ النهاية</span><input class="input" type="date" id="fTo"></label>
+        <div class="field span2"><span>طريقة التقديم</span>
+          <div class="seg" role="radiogroup" id="fMode">
+            <button type="button" class="on" data-v="أون لاين">أون لاين</button>
+            <button type="button" data-v="حضوري">حضوري</button>
+          </div>
+        </div>
+        <div class="span2 form-foot">
+          <p class="err" id="createErr" role="alert"></p>
+          <button class="btn btn-primary" type="submit" id="createBtn">إنشاء رابط التقييم</button>
+        </div>
+      </form>
+      <div class="created" id="created" hidden></div>
+    </section>
+
+    <section class="list-head">
+      <h2>الدورات</h2>
+      <span class="muted" id="countTxt"></span>
+    </section>
+    <div id="list" class="list"><div class="state"><div class="spinner"></div></div></div>
+  </main>
+</div>
+
+<div class="modal" id="qrModal" hidden>
+  <div class="modal-card">
+    <button class="x" id="qrClose" aria-label="إغلاق">×</button>
+    <h3 id="qrTitle"></h3>
+    <p class="muted">اعرضه على الشاشة أو اطبعه ليمسحه المتدربون بالكاميرا.</p>
+    <canvas id="qrCanvas" width="720" height="880"></canvas>
+    <button class="btn btn-primary" id="qrDl">تحميل الصورة</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="assets/qrcode.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

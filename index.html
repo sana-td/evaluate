@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a4a38">
+<meta name="robots" content="noindex">
+<title>قيّم الدورة | سنا الإبداع</title>
+<meta property="og:title" content="قيّم الدورة | سنا الإبداع">
+<meta property="og:description" content="شاركنا رأيك في دقيقتين — بدون اسم">
+<meta property="og:image" content="https://sana-td.github.io/evaluate/assets/share.png">
+<meta property="og:url" content="https://sana-td.github.io/evaluate/">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/logo-mark.png">
+<link rel="stylesheet" href="assets/base.css">
+<link rel="stylesheet" href="assets/survey.css">
+</head>
+<body>
+<div class="app">
+  <aside class="side" aria-hidden="true">
+    <div class="badge-logo"><img src="assets/logo-mark.png" alt=""></div>
+    <div class="side-org"><b data-org-short></b><span data-org-tail></span></div>
+    <div class="side-course">
+      <div class="side-eyebrow">تقييم الدورة</div>
+      <div class="side-title" id="sTitle">&nbsp;</div>
+      <div class="side-meta" id="sMeta"></div>
+      <div class="side-trainer" id="sTrainer" hidden>
+        <div class="avatar" id="sAvatar"></div>
+        <div><small>المدرب</small><b id="sTrainerName"></b></div>
+      </div>
+      <div class="side-progress" id="sProg" hidden>
+        <div class="track"><div class="fill" id="sFill"></div></div>
+        <span id="sProgTxt"></span>
+      </div>
+    </div>
+  </aside>
+
+  <header class="m-head" id="mHead" hidden>
+    <div class="m-row">
+      <div class="badge-logo"><img src="assets/logo-mark.png" alt=""></div>
+      <div>
+        <div class="m-title" id="mTitle"></div>
+        <div class="m-sub" id="mSub"></div>
+      </div>
+    </div>
+    <div class="m-track"><div class="fill" id="mFill"></div></div>
+  </header>
+
+  <main class="main">
+    <div class="stage" id="stage" aria-live="polite">
+      <div class="state"><div class="spinner"></div></div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="assets/survey.js"></script>
+</body>
+</html>

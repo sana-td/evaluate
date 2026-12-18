@@ -1,0 +1,75 @@
+/* الخط مستضاف محلياً */
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/readex-pro-arabic-400-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/readex-pro-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/readex-pro-arabic-500-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/readex-pro-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/readex-pro-arabic-600-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/readex-pro-latin-600-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/readex-pro-arabic-700-normal.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Readex Pro';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/readex-pro-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+/* سنا الإبداع — الأساسيات المشتركة */
+:root{
+  --g950:#052b21; --g900:#073a2c; --g800:#0a4a38; --g700:#0c5c45; --g600:#0f7254; --g500:#15885f;
+  --g100:#e4f0ea; --g50:#f1f7f3;
+  --gold:#c8961a; --gold2:#e2b93b; --gold-soft:#f6ecd0; --gold-ink:#8a6508;
+  --cream:#faf8f2; --paper:#ffffff; --ink:#15241e; --ink2:#3c4b44; --muted:#6f7c76; --line:#e7e2d4; --line2:#efebe1;
+  --red:#b8513f; --red-soft:#f7e3de;
+  --r-sm:10px; --r:16px; --r-lg:22px;
+  --shadow-sm:0 1px 2px rgba(10,40,30,.06),0 1px 1px rgba(10,40,30,.04);
+  --shadow:0 2px 4px rgba(10,40,30,.05),0 10px 28px -10px rgba(10,40,30,.18);
+  --font:'Readex Pro','Segoe UI',Tahoma,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--font);color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;line-height:1.6;font-feature-settings:"tnum" 1}
+button,input,textarea,select{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--g700)}
+:focus-visible{outline:3px solid rgba(200,150,26,.55);outline-offset:2px;border-radius:8px}
+.num{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate;display:inline-block}
+
+/* أزرار */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:14px 26px;font-weight:600;font-size:17px;transition:transform .15s ease,box-shadow .2s ease,background .2s ease;text-decoration:none;white-space:nowrap}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn-primary{background:linear-gradient(180deg,var(--g600),var(--g700));color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 10px 24px -10px rgba(12,92,69,.7)}
+.btn-primary:hover{background:linear-gradient(180deg,var(--g500),var(--g600))}
+.btn-gold{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#2b2003;box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 10px 22px -12px rgba(160,115,10,.9)}
+.btn-ghost{background:transparent;color:var(--ink2);padding:10px 14px}
+.btn-ghost:hover{background:rgba(12,92,69,.06)}
+.btn-line{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:var(--shadow-sm)}
+.btn-line:hover{border-color:#d8d1bf}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn svg{flex:none}
+
+/* حقول */
+.field{display:flex;flex-direction:column;gap:8px}
+.field>span{font-weight:600;font-size:15px;color:var(--ink2)}
+.field small{color:var(--muted);font-size:13px}
+.input{width:100%;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:13px 15px;font-size:16px;transition:border-color .15s,box-shadow .15s}
+.input:focus{outline:none;border-color:var(--g600);box-shadow:0 0 0 4px rgba(15,114,84,.12)}
+textarea.input{resize:vertical;min-height:92px;line-height:1.7}
+
+.badge-logo{background:linear-gradient(180deg,#fffdf6,#f5efdc);border-radius:20px;box-shadow:0 1px 0 rgba(255,255,255,.7) inset,0 12px 30px -14px rgba(0,0,0,.55);display:grid;place-items:center}
+.badge-logo{display:flex;align-items:center;justify-content:center}
+.badge-logo img{display:block;max-height:100%;max-width:100%;height:auto;width:auto}
+[hidden]{display:none!important}
+
+.spinner{width:28px;height:28px;border-radius:50%;border:3px solid rgba(12,92,69,.15);border-top-color:var(--g600);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.toast{position:fixed;inset-inline:0;bottom:24px;margin:auto;width:max-content;max-width:calc(100% - 32px);background:var(--g900);color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;box-shadow:var(--shadow);opacity:0;transform:translateY(12px);transition:.25s;pointer-events:none;z-index:99}
+.toast.show{opacity:1;transform:none}
+
+.demo-flag{position:fixed;bottom:12px;inset-inline-start:12px;z-index:50;background:var(--gold-soft);color:var(--gold-ink);border:1px solid #ead9a6;font-size:12.5px;font-weight:600;padding:5px 12px;border-radius:999px}
+@media print{.demo-flag{display:none}}
+
+/* شاشة الدخول */
+.login{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(90% 70% at 80% 0%,#15805e 0%,rgba(21,128,94,0) 60%),linear-gradient(165deg,var(--g700),var(--g950))}
+.login-card{width:100%;max-width:420px;background:#fff;border-radius:26px;padding:38px 34px 30px;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);text-align:center}
+.login-card img{height:120px;width:auto;margin:0 auto 18px;display:block}
+.login-card h1{margin:0 0 6px;font-size:26px;color:var(--g900)}
+.login-card p{margin:0 0 22px;color:var(--muted)}
+.login-card .input{text-align:center;font-size:18px;letter-spacing:2px;margin-bottom:12px}
+.login-card .btn{width:100%}
+.login-err{color:var(--red);min-height:22px;margin:12px 0 0!important;font-size:14px}
+.login-demo{margin-top:16px!important;font-size:13px;background:var(--gold-soft);color:var(--gold-ink)!important;border-radius:10px;padding:8px}
