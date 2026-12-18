@@ -124,6 +124,19 @@ table.tbl{width:100%;border-collapse:collapse;font-size:12px}
   .page:last-child{break-after:auto}
 }
 
+/* مشاركة PDF */
+.sheet{position:fixed;inset:0;z-index:60;background:rgba(5,30,22,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:20px}
+.sheet-card{background:#fff;border-radius:24px;padding:30px 26px 22px;width:100%;max-width:360px;text-align:center;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.sheet-card h3{margin:14px 0 4px;color:var(--g900);font-size:20px}
+.sheet-card p{margin:0 0 18px;font-size:14px;word-break:break-word}
+.sheet-card .spinner{margin:6px auto 0}
+.sheet-card .btn{width:100%;margin-top:10px}
+.sheet-ic{width:64px;height:64px;border-radius:20px;margin:0 auto;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,var(--g500),var(--g800))}
+.muted{color:var(--muted)}
+.capturing .doc{zoom:1!important}
+.capturing,.capturing body{overflow:hidden!important}
+@media screen and (max-width:600px){.tb-lbl{display:none}}
+
 /* Safari / iPhone: تجاهل هوامش @page، فنجعل الصفحة تتكيّف مع المساحة المتاحة */
 @media print{
   html.wk .page{height:auto;min-height:0;padding:6mm 9mm 4mm 14mm;overflow:visible;break-after:page;page-break-after:always}

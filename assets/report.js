@@ -43,6 +43,72 @@
   };
   $('printBtn').onclick = function () { window.print(); };
 
+  /* ---------- مشاركة PDF ---------- */
+  var pdfFile = null, pdfName = '';
+  function loadScript(src) {
+    return new Promise(function (ok, bad) {
+      var el = document.createElement('script'); el.src = src; el.onload = ok; el.onerror = bad; document.head.appendChild(el);
+    });
+  }
+  function sheetState(which) {
+    $('sheet').hidden = !which;
+    $('sheetBusy').hidden = which !== 'busy';
+    $('sheetReady').hidden = which !== 'ready';
+    $('sheetErr').hidden = which !== 'err';
+  }
+  $('sheetClose').onclick = $('errClose').onclick = function () { sheetState(null); };
+
+  $('shareBtn').onclick = function () {
+    var pages = document.querySelectorAll('#doc .page');
+    if (!pages.length) return;
+    sheetState('busy');
+    var libs = window.html2canvas && window.jspdf ? Promise.resolve()
+      : Promise.all([loadScript('assets/vendor/html2canvas.min.js'), loadScript('assets/vendor/jspdf.umd.min.js')]);
+    libs.then(function () { return document.fonts ? document.fonts.ready : null; }).then(function () {
+      document.documentElement.classList.add('capturing');
+      var pdf = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true });
+      var i = 0;
+      function next() {
+        if (i >= pages.length) return Promise.resolve();
+        $('sheetProg').innerHTML = 'الصفحة ' + num(i + 1) + ' من ' + num(pages.length);
+        var el = pages[i];
+        return window.html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false,
+                                        windowWidth: 1200, width: el.offsetWidth, height: el.offsetHeight })
+          .then(function (cv) {
+            if (i > 0) pdf.addPage('a4', 'portrait');
+            pdf.addImage(cv.toDataURL('image/jpeg', 0.9), 'JPEG', 0, 0, 210, 297, undefined, 'FAST');
+            i++; return next();
+          });
+      }
+      return next().then(function () {
+        var title = ($('scope').selectedOptions[0] || {}).textContent || 'تقرير';
+        title = title.replace(/\s*\(\d+\)\s*$/, '').replace(/[\\/:*?"<>|]/g, '').trim();
+        pdfName = 'تقرير تقييم - ' + title + '.pdf';
+        pdfFile = new File([pdf.output('blob')], pdfName, { type: 'application/pdf' });
+        $('sheetName').textContent = pdfName;
+        var canShare = navigator.canShare && navigator.canShare({ files: [pdfFile] });
+        $('doShare').hidden = !canShare;
+        $('doSave').className = canShare ? 'btn btn-line' : 'btn btn-gold';
+        sheetState('ready');
+      });
+    }).catch(function (e) {
+      if (window.console) console.error(e);
+      sheetState('err');
+    }).then(function () { document.documentElement.classList.remove('capturing'); });
+  };
+
+  $('doShare').onclick = function () {
+    if (!pdfFile) return;
+    navigator.share({ files: [pdfFile], title: pdfName }).then(function () { sheetState(null); }, function () {});
+  };
+  $('doSave').onclick = function () {
+    if (!pdfFile) return;
+    var url = URL.createObjectURL(pdfFile), a = document.createElement('a');
+    a.href = url; a.download = pdfName; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast('تم تنزيل الملف');
+  };
+
   function start() {
     $('toolbar').hidden = false;
     $('doc').innerHTML = '<div class="state" style="padding:80px"><div class="spinner" style="margin:auto"></div></div>';

@@ -28,13 +28,38 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
       لوحة التقييمات</a>
     <label class="tb-sel"><span>الدورة</span><select id="scope"></select></label>
-    <button class="btn btn-gold" id="printBtn" type="button">
+    <button class="btn btn-ghost on-dark" id="printBtn" type="button" title="طباعة">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 9V3h10v6M7 17H4v-6a2 2 0 012-2h12a2 2 0 012 2v6h-3M7 14h10v7H7z"/></svg>
-      حفظ PDF</button>
+      <span class="tb-lbl">طباعة</span></button>
+    <button class="btn btn-gold" id="shareBtn" type="button">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6"/></svg>
+      مشاركة PDF</button>
   </div>
 </div>
 
 <div id="doc" class="doc"></div>
+<div class="sheet no-print" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div id="sheetBusy">
+      <div class="spinner"></div>
+      <h3>جارٍ تجهيز ملف PDF…</h3>
+      <p class="muted" id="sheetProg">الصفحة <span class="num">1</span></p>
+    </div>
+    <div id="sheetReady" hidden>
+      <div class="sheet-ic"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3 id="sheetTitle">الملف جاهز</h3>
+      <p class="muted" id="sheetName"></p>
+      <button class="btn btn-gold" id="doShare" type="button">مشاركة</button>
+      <button class="btn btn-line" id="doSave" type="button">تنزيل الملف</button>
+      <button class="btn btn-ghost" id="sheetClose" type="button">إغلاق</button>
+    </div>
+    <div id="sheetErr" hidden>
+      <h3>تعذّر تجهيز الملف</h3>
+      <p class="muted">جرّب زر «طباعة» ثم اختر حفظ PDF.</p>
+      <button class="btn btn-line" id="errClose" type="button">إغلاق</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script src="config.js"></script>
