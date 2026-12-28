@@ -18,6 +18,7 @@
     copy: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 012-2h9"/></svg>',
     qr: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h3v-3"/></svg>',
     chart: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    edit: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>',
     eye: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>'
   };
 
@@ -53,7 +54,6 @@
       var meta = [c.trainer, S.formatRange(c.from, c.to), c.mode].filter(Boolean).map(esc).join(' · ');
       var nx = (c.extra || []).length;
       if (nx) meta += '<span class="xq">+ <span class="num">' + nx + '</span> أسئلة خاصة</span>';
-      var canEditEx = !(+c.count);
       return '<article class="course' + (c.active ? '' : ' closed') + '" data-id="' + esc(c.id) + '">' +
         '<div><h3 class="c-title">' + esc(c.title) + ' <span class="pill ' + (c.active ? 'open">يستقبل التقييمات' : 'shut">مغلق') + '</span></h3><div class="c-meta">' + meta + '</div></div>' +
         '<div class="count"><b class="num">' + (+c.count || 0) + '</b><small>تقييم</small></div>' +
@@ -62,7 +62,7 @@
           '<button class="btn btn-line btn-sm" data-act="copy">' + IC.copy + 'نسخ الرابط</button>' +
           '<button class="btn btn-line btn-sm" data-act="qr">' + IC.qr + 'رمز QR</button>' +
           '<a class="btn btn-line btn-sm" href="report.html?c=' + encodeURIComponent(c.id) + '">' + IC.chart + 'التقرير</a>' +
-          (canEditEx ? '<button class="btn btn-line btn-sm" data-act="extra">' + (nx ? 'تعديل الأسئلة الخاصة' : '+ أسئلة خاصة') + '</button>' : '') +
+          '<button class="btn btn-line btn-sm" data-act="edit">' + IC.edit + 'تعديل الدورة</button>' +
           '<span class="sp"></span>' +
           '<button class="btn btn-ghost btn-sm" data-act="toggle">' + (c.active ? 'إيقاف التقييم' : 'إعادة فتح التقييم') + '</button>' +
         '</div></article>';
@@ -80,7 +80,7 @@
     if (a === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(waText(c)), '_blank', 'noopener');
     else if (a === 'copy') copy(S.surveyLink(c.id));
     else if (a === 'qr') openQR(c);
-    else if (a === 'extra') openExtra(c);
+    else if (a === 'edit') openEdit(c);
     else if (a === 'toggle') {
       var to = !c.active;
       if (!to && !btn.dataset.armed) {
@@ -145,31 +145,51 @@
   }
   $('qrClose').onclick = function () { $('qrModal').hidden = true; };
   $('qrModal').onclick = function (e) { if (e.target === this) this.hidden = true; };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('qrModal').hidden = true; $('exModal').hidden = true; } });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('qrModal').hidden = true; $('edModal').hidden = true; } });
 
-  /* ---------- الأسئلة الخاصة بالدورة ---------- */
-  var exCourse = null;
-  function openExtra(c) {
-    exCourse = c;
-    $('exFor').textContent = c.title;
-    $('exText').value = (c.extra || []).join('\n');
-    $('exErr').textContent = '';
-    $('exModal').hidden = false;
-    $('exText').focus();
+  /* ---------- تعديل الدورة ---------- */
+  var edCourse = null, edLocked = false;
+  function setSeg(el, v) { el.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x.dataset.v === v); }); }
+  $('eMode').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setSeg(this, b.dataset.v); });
+  $('eFrom').addEventListener('change', function () { if (!$('eTo').value || $('eTo').value < this.value) $('eTo').value = this.value; });
+  function openEdit(c) {
+    edCourse = c; edLocked = +c.count > 0;
+    $('eTitle').value = c.title || '';
+    $('eTrainer').value = c.trainer || '';
+    $('eFrom').value = c.from || '';
+    $('eTo').value = c.to || '';
+    setSeg($('eMode'), c.mode === 'حضوري' ? 'حضوري' : 'أون لاين');
+    $('eExtra').value = (c.extra || []).join('\n');
+    $('eExtra').readOnly = edLocked;
+    $('eExtraHint').className = edLocked ? 'locked' : '';
+    $('eExtraHint').textContent = edLocked
+      ? 'وصلت تقييمات لهذه الدورة، فلا يمكن تغيير أسئلتها الآن. يمكنك تعديل باقي البيانات.'
+      : 'تظهر ضمن «تقييم الدورة» بعد السؤال العاشر، ويُجاب عنها بـ: ممتاز · جيد جداً · جيد · ضعيف.';
+    $('edErr').textContent = '';
+    $('edModal').hidden = false;
+    $('eTitle').focus();
   }
-  $('exClose').onclick = function () { $('exModal').hidden = true; };
-  $('exModal').onclick = function (e) { if (e.target === this) this.hidden = true; };
-  $('exSave').onclick = function () {
-    var list = S.cleanExtra($('exText').value), btn = this;
-    if ($('exText').value.split(/\r?\n/).filter(function (l) { return l.trim(); }).length > S.MAX_EXTRA) {
-      $('exErr').textContent = 'الحد الأقصى ' + S.MAX_EXTRA + ' سؤالاً.'; return;
-    }
-    btn.disabled = true; $('exErr').textContent = '';
-    S.api('updateCourse', { key: key, id: exCourse.id, patch: { extra: list } }).then(function (r) {
+  $('edClose').onclick = function () { $('edModal').hidden = true; };
+  $('edModal').onclick = function (e) { if (e.target === this) this.hidden = true; };
+  $('edForm').onsubmit = function (e) {
+    e.preventDefault();
+    var patch = {
+      title: $('eTitle').value.trim(),
+      trainer: $('eTrainer').value.trim(),
+      from: $('eFrom').value, to: $('eTo').value || $('eFrom').value,
+      mode: $('eMode').querySelector('.on').dataset.v
+    };
+    if (!patch.title) { $('edErr').textContent = 'اكتب اسم الدورة.'; $('eTitle').focus(); return; }
+    if (patch.from && patch.to && patch.to < patch.from) { $('edErr').textContent = 'تاريخ النهاية قبل تاريخ البداية.'; return; }
+    var lines = $('eExtra').value.split(/\r?\n/).filter(function (l) { return l.trim(); }).length;
+    if (!edLocked && lines > S.MAX_EXTRA) { $('edErr').textContent = 'الحد الأقصى ' + S.MAX_EXTRA + ' سؤالاً خاصاً.'; return; }
+    if (!edLocked) patch.extra = S.cleanExtra($('eExtra').value);
+    var btn = $('edSave'); btn.disabled = true; $('edErr').textContent = '';
+    S.api('updateCourse', { key: key, id: edCourse.id, patch: patch }).then(function (r) {
       btn.disabled = false;
-      if (!r.ok) { $('exErr').textContent = S.errText(r.error); return; }
-      exCourse.extra = list; render(); $('exModal').hidden = true;
-      toast(list.length ? 'حُفظت ' + list.length + ' أسئلة خاصة ✓' : 'أُزيلت الأسئلة الخاصة');
+      if (!r.ok) { $('edErr').textContent = S.errText(r.error); return; }
+      Object.assign(edCourse, patch); render(); $('edModal').hidden = true;
+      toast('حُفظت التعديلات ✓');
     });
   };
 

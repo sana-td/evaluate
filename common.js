@@ -198,6 +198,7 @@
             break;
           case 'updateCourse':
             if (!authed) { out = { ok: false, error: 'bad_key' }; break; }
+            if (p.patch && 'title' in p.patch && !String(p.patch.title).trim()) { out = { ok: false, error: 'missing' }; break; }
             if (p.patch && 'extra' in p.patch) {
               if (db.responses.some(function (r) { return r.course === p.id; })) { out = { ok: false, error: 'has_answers' }; break; }
               p.patch.extra = cleanExtra(p.patch.extra);

@@ -77,15 +77,30 @@
     <button class="btn btn-primary" id="qrDl">تحميل الصورة</button>
   </div>
 </div>
-<div class="modal" id="exModal" hidden>
-  <div class="modal-card ex-card">
-    <button class="x" id="exClose" aria-label="إغلاق">×</button>
-    <h3>أسئلة خاصة بالدورة</h3>
-    <p class="muted" id="exFor"></p>
-    <textarea class="input" id="exText" rows="9" placeholder="اكتب كل سؤال في سطر مستقل"></textarea>
-    <p class="ex-hint muted">تظهر ضمن «تقييم الدورة» بعد السؤال العاشر، ويُجاب عنها بـ: ممتاز · جيد جداً · جيد · ضعيف. لا يمكن تغييرها بعد وصول أول تقييم.</p>
-    <p class="err" id="exErr" role="alert"></p>
-    <button class="btn btn-primary" id="exSave">حفظ الأسئلة</button>
+<div class="modal" id="edModal" hidden>
+  <div class="modal-card ed-card" role="dialog" aria-modal="true" aria-labelledby="edTitle">
+    <button class="x" id="edClose" aria-label="إغلاق">×</button>
+    <h3 id="edTitle">تعديل الدورة</h3>
+    <form id="edForm" class="grid">
+      <label class="field span2"><span>اسم الدورة <em>*</em></span><input class="input" id="eTitle" required maxlength="120"></label>
+      <label class="field span2"><span>اسم المدرب</span><input class="input" id="eTrainer" maxlength="80"></label>
+      <label class="field"><span>تاريخ البداية</span><input class="input" type="date" id="eFrom"></label>
+      <label class="field"><span>تاريخ النهاية</span><input class="input" type="date" id="eTo"></label>
+      <div class="field span2"><span>طريقة التقديم</span>
+        <div class="seg" role="radiogroup" id="eMode">
+          <button type="button" data-v="أون لاين">أون لاين</button>
+          <button type="button" data-v="حضوري">حضوري</button>
+        </div>
+      </div>
+      <label class="field span2"><span>أسئلة خاصة بهذه الدورة <small>(اختياري)</small></span>
+        <textarea class="input" id="eExtra" rows="6" placeholder="اكتب كل سؤال في سطر مستقل"></textarea>
+        <small id="eExtraHint">تظهر ضمن «تقييم الدورة» بعد السؤال العاشر، ويُجاب عنها بـ: ممتاز · جيد جداً · جيد · ضعيف.</small>
+      </label>
+      <div class="span2 form-foot">
+        <p class="err" id="edErr" role="alert"></p>
+        <button class="btn btn-primary" type="submit" id="edSave">حفظ التعديلات</button>
+      </div>
+    </form>
   </div>
 </div>
 <div class="toast" id="toast"></div>

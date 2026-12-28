@@ -90,3 +90,11 @@
 .ex-card .ex-hint{font-size:13px;text-align:start!important;margin:0 0 6px}
 .ex-card .btn{width:100%;margin-top:6px}
 .xq{display:inline-flex;align-items:center;gap:6px;background:var(--gold-soft);color:var(--gold-ink);font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:999px;margin-inline-start:6px}
+
+.ed-card{max-width:600px;text-align:start;max-height:calc(100vh - 40px);overflow:auto}
+.ed-card h3{text-align:center;margin-bottom:18px}
+.ed-card .grid{gap:14px}
+.ed-card textarea{min-height:150px;line-height:1.9}
+.ed-card textarea[readonly]{background:#f6f4ee;color:var(--ink2)}
+.ed-card .locked{color:var(--gold-ink)}
+@media (max-width:700px){.ed-card .grid{grid-template-columns:1fr}.ed-card .span2{grid-column:auto}}
