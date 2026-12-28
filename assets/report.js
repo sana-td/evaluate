@@ -137,7 +137,7 @@
 
   /* ---------- بناء التقرير ---------- */
   function render(c, responses) {
-    var A = S.analyze(responses);
+    var A = S.analyze(responses, c);
     var dates = S.formatRange(c.from, c.to);
     document.title = 'تقرير تقييم - ' + c.title;
     var head = '<div class="ph"><span>تقرير تقييم دورة · ' + esc(c.title) + '</span><span class="org"><img src="assets/logo-mark.png" alt="">' + esc(S.CFG.ORG_SHORT) + '</span></div>';
@@ -183,26 +183,32 @@
     var li = function (i) { return '<li><span>' + esc(i.text) + '</span><b>' + num(pct(i.pct)) + '</b></li>'; };
     var good = sorted.slice(0, 3), dev = sorted.slice(-3).reverse().filter(function (i) { return good.indexOf(i) < 0 && i.pct < maxP; });
 
-    var summary =
-      '<section class="page">' + head +
-        '<div class="sec-n">01</div><h2 class="sec-t">خلاصة التقييم</h2><p class="sec-d">النتيجة العامة وأبرز ما قاله المشاركون بالأرقام.</p>' +
-        '<div class="hero-row">' +
+    // كل قسم يُبنى من «كتل» داخل .flow-box، فإذا زاد عن صفحة A4 نُقلت الكتل الزائدة إلى صفحة «تابع»
+    function section(n, title, desc, blocks, extraCls) {
+      return '<section class="page' + (extraCls ? ' ' + extraCls : '') + '" data-n="' + n + '" data-t="' + esc(title) + '">' + head +
+        '<div class="sec-n">' + n + '</div><h2 class="sec-t">' + esc(title) + '</h2>' + (desc ? '<p class="sec-d">' + esc(desc) + '</p>' : '') +
+        '<div class="flow-box">' + blocks.join('') + '</div>' + foot('') + '</section>';
+    }
+    var blk = function (html, cls) { return '<div class="blk' + (cls ? ' ' + cls : '') + '">' + html + '</div>'; };
+
+    var summary = section('01', 'خلاصة التقييم', 'النتيجة العامة وأبرز ما قاله المشاركون بالأرقام.', [
+      blk('<div class="hero-row">' +
           '<div class="score"><div class="lbl">التقييم العام</div><div class="big num">' + pct(A.overall) + '</div><span class="gpill">' + S.grade(A.overall) + '</span><p>' + sentence + '</p></div>' +
           '<div class="kpis">' +
             '<div class="kpi hl"><span>ينصحون غيرهم بالدورة</span><b class="num">' + pct(A.recPct) + '</b></div>' +
             '<div class="kpi"><span>تقييم أداء المدرب</span><b class="num">' + pct(A.trainer) + '</b></div>' +
-            '<div class="kpi"><span>الاستفادة من الدورة</span><b class="num">' + pct(A.benefit) + '</b></div>' +
+            '<div class="kpi"><span>' + (A.hasExtra ? 'تقييم الدورة وأسئلتها الخاصة' : 'تقييم الدورة') + '</span><b class="num">' + pct(A.hasExtra ? groupPct(A, ['benefit', 'course']) : A.benefit) + '</b></div>' +
             '<div class="kpi"><span>نسبة إجابات «ممتاز»</span><b class="num">' + pct(A.excellentShare) + '</b></div>' +
-          '</div>' +
-        '</div>' +
-        '<h3 class="h3">البنود مرتّبة من الأعلى <small>النسبة من ' + num('100%') + '</small></h3>' +
-        '<div class="rank">' + rank + '</div>' +
-        '<div class="two">' +
+          '</div></div>'),
+      blk('<h3 class="h3">البنود مرتّبة من الأعلى <small>النسبة من ' + num('100%') + '</small></h3>', 'keep-next'),
+    ].concat(sorted.map(function (i) {
+      return blk('<div class="rank-row"><span>' + esc(i.text) + '</span><div class="track"><i class="' + tone(i.pct) + '" style="width:' + i.pct.toFixed(2) + '%"></i></div><b>' + num(pct(i.pct)) + '</b></div>', 'rank-blk');
+    })).concat([
+      blk('<div class="two">' +
           '<div class="box good"><h4><i></i>نقاط القوة</h4><ul>' + good.map(li).join('') + '</ul></div>' +
           '<div class="box dev"><h4><i></i>فرص التطوير</h4><ul>' + (dev.length ? dev.map(li).join('') : '<li><span>لا توجد بنود منخفضة بشكل لافت</span></li>') + '</ul></div>' +
-        '</div>' +
-        foot(2) +
-      '</section>';
+        '</div>', 'two-blk')
+    ]));
 
     // البنود
     function itemRow(i) {
@@ -210,64 +216,95 @@
         var k = i.counts[v]; if (!k) return '';
         return '<div class="c' + v + '" style="flex:' + k + '">' + num(k) + '</div>';
       }).join('');
-      return '<div class="item"><span>' + esc(i.text) + '</span><div class="stack">' + segs + '</div><b>' + num(pct(i.pct)) + '</b><span class="gtag ' + gcls(i.grade) + '">' + i.grade + '</span></div>';
+      return blk('<div class="item"><span>' + esc(i.text) + '</span><div class="stack">' + segs + '</div><b>' + num(pct(i.pct)) + '</b><span class="gtag ' + gcls(i.grade) + '">' + i.grade + '</span></div>', 'row');
     }
-    var groups = S.SECTIONS.filter(function (s) { return s.id !== 'general'; }).map(function (s) {
+    var itemBlocks = [blk('<div class="legend"><span><i class="c4"></i>ممتاز</span><span><i class="c3"></i>جيد جداً</span><span><i class="c2"></i>جيد</span><span><i class="c1"></i>ضعيف</span></div>', 'repeat')];
+    S.SECTIONS.filter(function (s) { return s.id !== 'general'; }).forEach(function (s) {
       var its = A.items.filter(function (i) { return i.section === s.id; });
-      var gp = s.id === 'trainer' ? A.trainer : A.benefit;
-      return '<div class="grp">' + esc(s.title) + '<span>' + num(pct(gp)) + ' · ' + S.grade(gp) + '</span></div>' + its.map(itemRow).join('');
-    }).join('');
-    var R = A.rec, RN = A.recN || 1;
+      if (!its.length) return;
+      var gp = A[s.id];
+      itemBlocks.push(blk('<div class="grp">' + esc(s.title) + '<span>' + num(pct(gp)) + ' · ' + S.grade(gp) + '</span></div>' +
+        (s.id === 'course' ? '<p class="grp-note">المقياس: بدرجة كبيرة جداً (ممتاز) · بدرجة كبيرة (جيد جداً) · بدرجة متوسطة (جيد) · بدرجة ضعيفة (ضعيف)</p>' : ''), 'keep-next'));
+      its.forEach(function (i) { itemBlocks.push(itemRow(i)); });
+    });
+    var R = A.rec;
     var recBar = ['yes', 'maybe', 'no'].map(function (k) {
       if (!R[k]) return '';
       var lbl = { yes: 'نعم', maybe: 'ربما', no: 'لا' }[k], cls = { yes: 'y', maybe: 'm', no: 'n' }[k];
       return '<div class="' + cls + '" style="flex:' + R[k] + '">' + lbl + ' ' + num(R[k]) + '</div>';
     }).join('');
-
-    var items =
-      '<section class="page">' + head +
-        '<div class="sec-n">02</div><h2 class="sec-t">قراءة في البنود</h2><p class="sec-d">توزيع إجابات المشاركين على كل بند، مع نسبته وتقديره.</p>' +
-        '<div class="legend"><span><i class="c4"></i>ممتاز</span><span><i class="c3"></i>جيد جداً</span><span><i class="c2"></i>جيد</span><span><i class="c1"></i>ضعيف</span></div>' +
-        groups +
-        '<div class="grp" style="margin-top:8mm">هل تنصح غيرك بهذه الدورة؟<span>' + num(pct(A.recPct)) + ' نعم</span></div>' +
-        '<div class="recbar">' + recBar + '</div>' +
-        foot(3) +
-      '</section>';
+    itemBlocks.push(blk('<div class="grp" style="margin-top:6mm">هل تنصح غيرك بهذه الدورة؟<span>' + num(pct(A.recPct)) + ' نعم</span></div><div class="recbar">' + recBar + '</div>'));
+    var items = section('02', 'قراءة في البنود', 'توزيع إجابات المشاركين على كل بند، مع نسبته وتقديره.', itemBlocks);
 
     // الملاحظات
-    var voices = S.TEXTS.map(function (t) {
+    var voiceBlocks = [];
+    S.TEXTS.forEach(function (t) {
       var list = A.texts[t.id];
       var total = list.reduce(function (s, x) { return s + x.n; }, 0);
-      return '<div class="voice"><h4>' + esc(t.label) + (total ? ' <span class="cnt">' + num(total) + '</span>' : '') + '</h4><ul>' +
-        (list.length ? list.map(function (x) { return '<li><span>' + esc(x.text) + '</span>' + (x.n > 1 ? '<em>× ' + num(x.n) + '</em>' : '') + '</li>'; }).join('')
-                     : '<li class="none">لم يكتب المشاركون شيئاً هنا.</li>') +
-        '</ul></div>';
-    }).join('');
-    var words =
-      '<section class="page flow">' + head +
-        '<div class="sec-n">03</div><h2 class="sec-t">بكلمات المشاركين</h2><p class="sec-d">ما كتبه المشاركون كما هو، والعبارات المتكررة تظهر مرة واحدة مع عددها.</p>' +
-        '<div class="voices">' + voices + '</div>' +
-        foot(4) +
-      '</section>';
+      voiceBlocks.push(blk('<h4 class="v-h">' + esc(t.label) + (total ? ' <span class="cnt">' + num(total) + '</span>' : '') + '</h4>', 'keep-next voice-h'));
+      if (!list.length) voiceBlocks.push(blk('<div class="v-li none">لم يكتب المشاركون شيئاً هنا.</div>'));
+      list.forEach(function (x) {
+        voiceBlocks.push(blk('<div class="v-li"><span>' + esc(x.text) + '</span>' + (x.n > 1 ? '<em>× ' + num(x.n) + '</em>' : '') + '</div>'));
+      });
+    });
+    var words = section('03', 'بكلمات المشاركين', 'ما كتبه المشاركون كما هو، والعبارات المتكررة تظهر مرة واحدة مع عددها.', voiceBlocks, 'voices-page');
 
     // الملحق
-    var rows = A.items.map(function (i) {
-      return '<tr><td>' + esc(i.text) + '</td>' + [4, 3, 2, 1].map(function (v) { return '<td><span class="num">' + i.counts[v] + '</span></td>'; }).join('') +
-        '<td><b class="num">' + pct(i.pct) + '</b></td><td>' + i.grade + '</td></tr>';
-    }).join('');
     var T = A.totals;
-    var appendix =
-      '<section class="page">' + head +
-        '<div class="sec-n">04</div><h2 class="sec-t">ملحق: الأعداد التفصيلية</h2><p class="sec-d">عدد الإجابات لكل تقدير في كل بند.</p>' +
-        '<table class="tbl"><thead><tr><th>البند</th><th>ممتاز</th><th>جيد جداً</th><th>جيد</th><th>ضعيف</th><th>النسبة</th><th>التقدير</th></tr></thead><tbody>' + rows + '</tbody>' +
-        '<tfoot><tr><td>المجموع</td><td>' + num(T[4]) + '</td><td>' + num(T[3]) + '</td><td>' + num(T[2]) + '</td><td>' + num(T[1]) + '</td><td><span class="num">' + pct(A.overall) + '</span></td><td>' + S.grade(A.overall) + '</td></tr></tfoot></table>' +
-        '<p class="note">طريقة الحساب: ممتاز = 4 نقاط، جيد جداً = 3، جيد = 2، ضعيف = 1. النسبة = مجموع النقاط ÷ أعلى مجموع ممكن. ' +
-        'التقدير: ممتاز من 85% فأكثر، جيد جداً من 75%، جيد من 60%، وضعيف أقل من ذلك.</p>' +
-        '<div class="thanks">شكراً للمشاركين على وقتهم وصدق آرائهم.<small>' + esc(S.CFG.ORG) + '</small></div>' +
-        foot(5) +
-      '</section>';
+    var trow = function (cells, cls) { return '<div class="trow' + (cls ? ' ' + cls : '') + '">' + cells.map(function (c) { return '<div>' + c + '</div>'; }).join('') + '</div>'; };
+    var apxBlocks = [blk(trow(['البند', 'ممتاز', 'جيد جداً', 'جيد', 'ضعيف', 'النسبة', 'التقدير'], 'thead'), 'repeat')];
+    A.items.forEach(function (i) {
+      apxBlocks.push(blk(trow([esc(i.text)].concat([4, 3, 2, 1].map(function (v) { return num(i.counts[v]); }))
+        .concat(['<b class="num">' + pct(i.pct) + '</b>', i.grade])), 'row'));
+    });
+    apxBlocks.push(blk(trow(['المجموع', num(T[4]), num(T[3]), num(T[2]), num(T[1]), num(pct(A.overall)), S.grade(A.overall)], 'tfoot')));
+    apxBlocks.push(blk('<p class="note">طريقة الحساب: ممتاز = 4 نقاط، جيد جداً = 3، جيد = 2، ضعيف = 1. النسبة = مجموع النقاط ÷ أعلى مجموع ممكن. ' +
+        'التقدير: ممتاز من 85% فأكثر، جيد جداً من 75%، جيد من 60%، وضعيف أقل من ذلك.' +
+        (A.hasExtra ? ' في الأسئلة الخاصة بالدورة: بدرجة كبيرة جداً = 4، بدرجة كبيرة = 3، بدرجة متوسطة = 2، بدرجة ضعيفة = 1.' : '') + '</p>'));
+    apxBlocks.push(blk('<div class="thanks">شكراً للمشاركين على وقتهم وصدق آرائهم.<small>' + esc(S.CFG.ORG) + '</small></div>'));
+    var appendix = section('04', 'ملحق: الأعداد التفصيلية', 'عدد الإجابات لكل تقدير في كل بند.', apxBlocks);
 
     $('doc').innerHTML = cover + summary + items + words + appendix;
+    var fit = function () { paginate(); };
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); else fit();
+  }
+
+  function groupPct(A, secs) {
+    var s = 0, m = 0;
+    A.items.forEach(function (i) { if (secs.indexOf(i.section) >= 0) { s += i.sum; m += i.n * 4; } });
+    return m ? s / m * 100 : 0;
+  }
+
+  // يوزّع الكتل على صفحات A4: ما لا يتّسع ينتقل إلى صفحة «تابع» جديدة
+  function paginate() {
+    var over = function (pg) { return pg.scrollHeight > pg.clientHeight + 1; };
+    Array.prototype.slice.call(document.querySelectorAll('#doc .page[data-n]')).forEach(function (pg) {
+      var guard = 0, cur = pg;
+      while (over(cur) && guard++ < 12) {
+        var box = cur.querySelector('.flow-box');
+        var nu = document.createElement('section');
+        nu.className = cur.className.replace(/\bcont\b/, '') + ' cont';
+        nu.setAttribute('data-n', pg.getAttribute('data-n'));
+        nu.innerHTML = cur.querySelector('.ph').outerHTML +
+          '<div class="sec-n">' + pg.getAttribute('data-n') + '</div><h2 class="sec-t">' + esc(pg.getAttribute('data-t')) + ' <small>(تابع)</small></h2>' +
+          '<div class="flow-box"></div>' + cur.querySelector('.pf').outerHTML;
+        cur.parentNode.insertBefore(nu, cur.nextSibling);
+        var nbox = nu.querySelector('.flow-box');
+        var moved = 0;
+        while (over(cur) && box.children.length > 1) { nbox.insertBefore(box.lastElementChild, nbox.firstChild); moved++; }
+        // لا نترك عنواناً وحيداً في آخر الصفحة
+        while (box.children.length > 1 && box.lastElementChild.classList.contains('keep-next')) { nbox.insertBefore(box.lastElementChild, nbox.firstChild); moved++; }
+        if (!moved) { nu.remove(); break; }
+        // تكرار رأس الجدول أو مفتاح الألوان في الصفحة الجديدة
+        var rep = box.querySelector('.blk.repeat');
+        if (rep && nbox.querySelector('.blk.row') && !nbox.firstElementChild.classList.contains('repeat')) nbox.insertBefore(rep.cloneNode(true), nbox.firstChild);
+        cur = nu;
+      }
+    });
+    // ترقيم الصفحات
+    Array.prototype.slice.call(document.querySelectorAll('#doc .page')).forEach(function (pg, i) {
+      var n = pg.querySelector('.pf span:last-child'); if (n) n.innerHTML = num(i + 1);
+    });
   }
 
   if (key) {

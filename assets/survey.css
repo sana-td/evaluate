@@ -111,3 +111,6 @@ html,body{height:100%}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .q-title:focus{outline:none}
+
+.scale.long .lbl{font-size:15.5px;line-height:1.35;text-align:center}
+@media (max-width:900px){.scale.long .lbl{font-size:18px;text-align:start}}

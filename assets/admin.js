@@ -51,6 +51,9 @@
     if (!courses.length) { $('list').innerHTML = '<div class="empty">لا توجد دورات بعد. أنشئ أول دورة من الأعلى.</div>'; return; }
     $('list').innerHTML = courses.map(function (c) {
       var meta = [c.trainer, S.formatRange(c.from, c.to), c.mode].filter(Boolean).map(esc).join(' · ');
+      var nx = (c.extra || []).length;
+      if (nx) meta += '<span class="xq">+ <span class="num">' + nx + '</span> أسئلة خاصة</span>';
+      var canEditEx = !(+c.count);
       return '<article class="course' + (c.active ? '' : ' closed') + '" data-id="' + esc(c.id) + '">' +
         '<div><h3 class="c-title">' + esc(c.title) + ' <span class="pill ' + (c.active ? 'open">يستقبل التقييمات' : 'shut">مغلق') + '</span></h3><div class="c-meta">' + meta + '</div></div>' +
         '<div class="count"><b class="num">' + (+c.count || 0) + '</b><small>تقييم</small></div>' +
@@ -59,6 +62,7 @@
           '<button class="btn btn-line btn-sm" data-act="copy">' + IC.copy + 'نسخ الرابط</button>' +
           '<button class="btn btn-line btn-sm" data-act="qr">' + IC.qr + 'رمز QR</button>' +
           '<a class="btn btn-line btn-sm" href="report.html?c=' + encodeURIComponent(c.id) + '">' + IC.chart + 'التقرير</a>' +
+          (canEditEx ? '<button class="btn btn-line btn-sm" data-act="extra">' + (nx ? 'تعديل الأسئلة الخاصة' : '+ أسئلة خاصة') + '</button>' : '') +
           '<span class="sp"></span>' +
           '<button class="btn btn-ghost btn-sm" data-act="toggle">' + (c.active ? 'إيقاف التقييم' : 'إعادة فتح التقييم') + '</button>' +
         '</div></article>';
@@ -76,6 +80,7 @@
     if (a === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(waText(c)), '_blank', 'noopener');
     else if (a === 'copy') copy(S.surveyLink(c.id));
     else if (a === 'qr') openQR(c);
+    else if (a === 'extra') openExtra(c);
     else if (a === 'toggle') {
       var to = !c.active;
       if (!to && !btn.dataset.armed) {
@@ -94,7 +99,7 @@
   function waText(c) {
     return 'السلام عليكم ورحمة الله وبركاته 🌿\n' +
       'شكراً لحضوركم دورة «' + c.title + '»' + (c.trainer ? ' مع ' + c.trainer : '') + '.\n' +
-      'يسعدنا سماع رأيكم لنطوّر دوراتنا القادمة — التقييم بدون اسم ويستغرق أقل من 3 دقائق:\n' +
+      'يسعدنا سماع رأيكم لنطوّر دوراتنا القادمة — التقييم بدون اسم ويستغرق أقل من ' + S.minutesFor(c) + ' دقائق:\n' +
       S.surveyLink(c.id) + '\n\n' + (S.CFG.ORG_SHORT || '');
   }
 
@@ -128,7 +133,7 @@
     for (var r = 0; r < n; r++) for (var k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(off + k * cell, top + r * cell, cell, cell);
     var by = top + cell * n + 46;
     x.fillStyle = '#6f7c76'; x.font = '400 22px "Readex Pro", sans-serif';
-    x.fillText('امسح الرمز بكاميرا الجوال · بدون اسم · أقل من 3 دقائق', W / 2, by);
+    x.fillText('امسح الرمز بكاميرا الجوال · بدون اسم · أقل من ' + S.minutesFor(c) + ' دقائق', W / 2, by);
     if (logoImg.complete && logoImg.naturalWidth) {
       var lh = 120, lw = logoImg.naturalWidth / logoImg.naturalHeight * lh; x.drawImage(logoImg, (W - lw) / 2, H - lh - 26, lw, lh);
     }
@@ -140,7 +145,33 @@
   }
   $('qrClose').onclick = function () { $('qrModal').hidden = true; };
   $('qrModal').onclick = function (e) { if (e.target === this) this.hidden = true; };
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('qrModal').hidden = true; });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { $('qrModal').hidden = true; $('exModal').hidden = true; } });
+
+  /* ---------- الأسئلة الخاصة بالدورة ---------- */
+  var exCourse = null;
+  function openExtra(c) {
+    exCourse = c;
+    $('exFor').textContent = c.title;
+    $('exText').value = (c.extra || []).join('\n');
+    $('exErr').textContent = '';
+    $('exModal').hidden = false;
+    $('exText').focus();
+  }
+  $('exClose').onclick = function () { $('exModal').hidden = true; };
+  $('exModal').onclick = function (e) { if (e.target === this) this.hidden = true; };
+  $('exSave').onclick = function () {
+    var list = S.cleanExtra($('exText').value), btn = this;
+    if ($('exText').value.split(/\r?\n/).filter(function (l) { return l.trim(); }).length > S.MAX_EXTRA) {
+      $('exErr').textContent = 'الحد الأقصى ' + S.MAX_EXTRA + ' سؤالاً.'; return;
+    }
+    btn.disabled = true; $('exErr').textContent = '';
+    S.api('updateCourse', { key: key, id: exCourse.id, patch: { extra: list } }).then(function (r) {
+      btn.disabled = false;
+      if (!r.ok) { $('exErr').textContent = S.errText(r.error); return; }
+      exCourse.extra = list; render(); $('exModal').hidden = true;
+      toast(list.length ? 'حُفظت ' + list.length + ' أسئلة خاصة ✓' : 'أُزيلت الأسئلة الخاصة');
+    });
+  };
 
   /* ---------- إنشاء دورة ---------- */
   $('fMode').addEventListener('click', function (e) {
@@ -155,7 +186,8 @@
       title: $('fTitle').value.trim(),
       trainer: $('fTrainer').value.trim(),
       from: $('fFrom').value, to: $('fTo').value || $('fFrom').value,
-      mode: $('fMode').querySelector('.on').dataset.v
+      mode: $('fMode').querySelector('.on').dataset.v,
+      extra: S.cleanExtra($('fExtra').value)
     };
     if (!c.title) { $('createErr').textContent = 'اكتب اسم الدورة.'; $('fTitle').focus(); return; }
     if (c.from && c.to && c.to < c.from) { $('createErr').textContent = 'تاريخ النهاية قبل تاريخ البداية.'; return; }

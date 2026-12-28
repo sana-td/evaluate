@@ -48,6 +48,10 @@
             <button type="button" data-v="حضوري">حضوري</button>
           </div>
         </div>
+        <label class="field span2"><span>أسئلة خاصة بهذه الدورة <small>(اختياري)</small></span>
+          <textarea class="input" id="fExtra" rows="4" placeholder="اكتب كل سؤال في سطر مستقل، وتُضاف بعد الأسئلة العامة.&#10;مثال: إلى أي مدى ساهمت الدورة في زيادة معرفتك بالموضوع؟"></textarea>
+          <small>يُجاب عنها بـ: بدرجة كبيرة جداً · بدرجة كبيرة · بدرجة متوسطة · بدرجة ضعيفة</small>
+        </label>
         <div class="span2 form-foot">
           <p class="err" id="createErr" role="alert"></p>
           <button class="btn btn-primary" type="submit" id="createBtn">إنشاء رابط التقييم</button>
@@ -71,6 +75,17 @@
     <p class="muted">اعرضه على الشاشة أو اطبعه ليمسحه المتدربون بالكاميرا.</p>
     <canvas id="qrCanvas" width="720" height="880"></canvas>
     <button class="btn btn-primary" id="qrDl">تحميل الصورة</button>
+  </div>
+</div>
+<div class="modal" id="exModal" hidden>
+  <div class="modal-card ex-card">
+    <button class="x" id="exClose" aria-label="إغلاق">×</button>
+    <h3>أسئلة خاصة بالدورة</h3>
+    <p class="muted" id="exFor"></p>
+    <textarea class="input" id="exText" rows="9" placeholder="اكتب كل سؤال في سطر مستقل"></textarea>
+    <p class="ex-hint muted">تظهر بعد الأسئلة العامة، ويُجاب عنها بـ: بدرجة كبيرة جداً · بدرجة كبيرة · بدرجة متوسطة · بدرجة ضعيفة. لا يمكن تغييرها بعد وصول أول تقييم.</p>
+    <p class="err" id="exErr" role="alert"></p>
+    <button class="btn btn-primary" id="exSave">حفظ الأسئلة</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>

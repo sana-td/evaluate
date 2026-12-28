@@ -8,7 +8,8 @@
   /* ---------- الأسئلة ---------- */
   var SECTIONS = [
     { id: 'trainer', title: 'تقييم المدرب' },
-    { id: 'benefit', title: 'الاستفادة من الدورة' },
+    { id: 'benefit', title: 'تقييم الدورة' },
+    { id: 'course', title: 'أسئلة خاصة بالدورة' },
     { id: 'general', title: 'رأيك العام' }
   ];
 
@@ -22,8 +23,9 @@
     { id: 'q7',  section: 'trainer', text: 'تبسيط المادة وتقديمها بطريقة مناسبة' },
     { id: 'q8',  section: 'trainer', text: 'قدرة المدرب على جذب الانتباه' },
     { id: 'q9',  section: 'trainer', text: 'إدارة وقت الدورة' },
-    { id: 'q10', section: 'benefit', text: 'إمكانية تطبيق ما تعلّمته في حياتك أو عملك' },
-    { id: 'q11', section: 'benefit', text: 'مدى استفادتك من الدورة بشكل عام' }
+    { id: 'q10', section: 'benefit', text: 'إمكانية تطبيق ما تعلّمته في عملك' },
+    // q11 أُلغي في 28 ديسمبر 2026: لا يظهر في التقييم، ويبقى في تقارير الدورات القديمة التي أجابت عنه
+    { id: 'q11', section: 'benefit', text: 'مدى استفادتك من الدورة بشكل عام', retired: true }
   ];
 
   var SCALE = [
@@ -32,6 +34,31 @@
     { v: 2, label: 'جيد' },
     { v: 1, label: 'ضعيف' }
   ];
+
+  // مقياس الأسئلة الخاصة بكل دورة (تُحسب مثل البنود: 4 → 1)
+  var EXTRA_SCALE = [
+    { v: 4, label: 'بدرجة كبيرة جداً' },
+    { v: 3, label: 'بدرجة كبيرة' },
+    { v: 2, label: 'بدرجة متوسطة' },
+    { v: 1, label: 'بدرجة ضعيفة' }
+  ];
+  var MAX_EXTRA = 15;
+
+  function cleanExtra(list) {
+    if (typeof list === 'string') list = list.split(/\r?\n/);
+    return (list || []).map(function (s) { return String(s || '').replace(/^\s*[\d٠-٩]+\s*[-–.)ـ]\s*/, '').trim().slice(0, 200); })
+      .filter(Boolean).slice(0, MAX_EXTRA);
+  }
+  // أسئلة الدورة كاملة: البنود العامة ثم الأسئلة الخاصة بها
+  // تقدير مدة التقييم بالدقائق حسب عدد الأسئلة
+  function minutesFor(course) { return Math.max(3, Math.ceil((questionsFor(course).length + 1) / 4)); }
+  function questionsFor(course) {
+    var asked = RATED.filter(function (q) { return !q.retired; });
+    var extra = cleanExtra(course && course.extra).map(function (t, i) {
+      return { id: 'x' + (i + 1), idx: i, section: 'course', text: t, extra: true };
+    });
+    return asked.concat(extra);
+  }
 
   var RECOMMEND = {
     id: 'rec', section: 'general', text: 'هل تنصح غيرك بهذه الدورة؟',
@@ -166,11 +193,15 @@
             out = authed ? { ok: true, courses: withCounts(db) } : { ok: false, error: 'bad_key' }; break;
           case 'addCourse':
             if (!authed) { out = { ok: false, error: 'bad_key' }; break; }
-            var nc = Object.assign({ id: newId(), active: true, created: new Date().toISOString() }, p.course);
+            var nc = Object.assign({ id: newId(), active: true, created: new Date().toISOString() }, p.course, { extra: cleanExtra(p.course && p.course.extra) });
             db.courses.push(nc); demoSave(db); out = { ok: true, course: nc };
             break;
           case 'updateCourse':
             if (!authed) { out = { ok: false, error: 'bad_key' }; break; }
+            if (p.patch && 'extra' in p.patch) {
+              if (db.responses.some(function (r) { return r.course === p.id; })) { out = { ok: false, error: 'has_answers' }; break; }
+              p.patch.extra = cleanExtra(p.patch.extra);
+            }
             db.courses = db.courses.map(function (x) { return x.id === p.id ? Object.assign({}, x, p.patch) : x; });
             demoSave(db); out = { ok: true };
             break;
@@ -210,22 +241,24 @@
     locked: 'محاولات كثيرة خاطئة. انتظر 10 دقائق ثم حاول مجدداً.',
     not_found: 'لم نجد هذه الدورة. تأكّد من الرابط.',
     closed: 'انتهى استقبال التقييمات لهذه الدورة.',
-    missing: 'يرجى تعبئة الحقول المطلوبة.'
+    missing: 'يرجى تعبئة الحقول المطلوبة.',
+    has_answers: 'وصلت تقييمات لهذه الدورة، فلا يمكن تغيير أسئلتها الآن.'
   };
   function errText(code) { return ERRORS[code] || 'حدث خطأ غير متوقّع. حاول مجدداً.'; }
 
   /* ---------- الحساب ---------- */
-  function analyze(responses) {
+  function analyze(responses, course) {
     var n = responses.length;
-    var items = RATED.map(function (q) {
+    var extraQs = questionsFor(course).filter(function (q) { return q.extra; });
+    var items = RATED.concat(extraQs).map(function (q) {
       var counts = { 4: 0, 3: 0, 2: 0, 1: 0 }, sum = 0, k = 0;
       responses.forEach(function (r) {
-        var v = +r[q.id];
+        var v = q.extra ? +((r.extra || [])[q.idx]) : +r[q.id];
         if (v >= 1 && v <= 4) { counts[v]++; sum += v; k++; }
       });
       var p = k ? sum / (k * 4) * 100 : 0;
-      return { id: q.id, text: q.text, section: q.section, counts: counts, n: k, sum: sum, pct: p, grade: grade(p) };
-    });
+      return { id: q.id, text: q.text, section: q.section, counts: counts, n: k, sum: sum, pct: p, grade: grade(p), retired: !!q.retired, extra: !!q.extra };
+    }).filter(function (i) { return !i.retired || i.n > 0; });
     function group(sec) {
       var its = items.filter(function (i) { return !sec || i.section === sec; });
       var s = 0, m = 0;
@@ -251,7 +284,8 @@
     });
     return {
       n: n, items: items, totals: totals,
-      overall: group(null), trainer: group('trainer'), benefit: group('benefit'),
+      overall: group(null), trainer: group('trainer'), benefit: group('benefit'), course: group('course'),
+      hasExtra: items.some(function (i) { return i.extra; }),
       excellentShare: allAns ? totals[4] / allAns * 100 : 0,
       rec: rec, recN: recN, recPct: recN ? rec.yes / recN * 100 : 0,
       texts: texts
@@ -259,7 +293,7 @@
   }
 
   window.SANA = {
-    CFG: CFG, SECTIONS: SECTIONS, RATED: RATED, SCALE: SCALE, RECOMMEND: RECOMMEND, TEXTS: TEXTS,
+    CFG: CFG, SECTIONS: SECTIONS, RATED: RATED, EXTRA_SCALE: EXTRA_SCALE, MAX_EXTRA: MAX_EXTRA, questionsFor: questionsFor, minutesFor: minutesFor, cleanExtra: cleanExtra, SCALE: SCALE, RECOMMEND: RECOMMEND, TEXTS: TEXTS,
     api: api, errText: errText, analyze: analyze, grade: grade, pct: pct, esc: esc,
     formatRange: formatRange, todayISO: todayISO, surveyLink: surveyLink, siteBase: siteBase,
     store: store, isDemo: !CFG.API_URL, DEMO_PASSWORD: DEMO_PASSWORD

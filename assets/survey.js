@@ -20,8 +20,9 @@
 
   var course = null, step = 0, dir = 1, busy = false;
   var answers = {};
-  var TOTAL_Q = S.RATED.length + 1; // 11 بنداً + سؤال التوصية
-  var LAST = S.RATED.length + 2;    // شاشة الملاحظات
+  var QS = [];        // أسئلة هذه الدورة (العامة + الخاصة بها)، تُحدَّد بعد تحميل الدورة
+  var TOTAL_Q = 0;    // عدد الأسئلة + سؤال التوصية
+  var LAST = 0;       // شاشة الملاحظات
 
   // اسم المؤسسة في اللوحة
   document.querySelector('[data-org-short]').textContent = S.CFG.ORG_SHORT || '';
@@ -70,8 +71,8 @@
       '<h1 class="hero">شاركنا تجربتك،<br>لنقدّم لك الأفضل</h1>' +
       '<p class="lead">رأيك الصادق في دورة «' + esc(course.title) + '» يساعدنا على تطوير دوراتنا القادمة. لا نطلب اسمك، وإجاباتك تُستخدم للتطوير فقط.</p>' +
       '<div class="facts">' +
-        '<span class="fact">' + IC.list + '<span><span class="num">12</span> سؤالاً سريعاً</span></span>' +
-        '<span class="fact">' + IC.clock + '<span>أقل من <span class="num">3</span> دقائق</span></span>' +
+        '<span class="fact">' + IC.list + '<span><span class="num">' + TOTAL_Q + '</span> سؤالاً سريعاً</span></span>' +
+        '<span class="fact">' + IC.clock + '<span>أقل من <span class="num">' + S.minutesFor(course) + '</span> دقائق</span></span>' +
         '<span class="fact">' + IC.lock + 'بدون اسم</span>' +
       '</div>' +
       '<button class="btn btn-primary btn-start" data-focus id="go">ابدأ التقييم ' + IC.arrowL + '</button>'
@@ -89,12 +90,12 @@
   }
 
   function rated(i) {
-    var q = S.RATED[i], cur = answers[q.id];
-    var opts = S.SCALE.map(function (o, k) {
+    var q = QS[i], cur = answers[q.id];
+    var opts = (q.extra ? S.EXTRA_SCALE : S.SCALE).map(function (o, k) {
       return '<button class="opt' + (cur === o.v ? ' sel' : '') + '" data-v="' + o.v + '" aria-pressed="' + (cur === o.v) + '">' +
         '<span class="kbd num">' + o.v + '</span><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl">' + o.label + '</span></button>';
     }).join('');
-    paint(head(i + 1, q.section) + '<h2 class="q-title" tabindex="-1" data-focus>' + esc(q.text) + '</h2><div class="scale" role="group" aria-label="' + esc(q.text) + '">' + opts + '</div>' + navRow(cur ? '' : 'اختر تقديرك للمتابعة'));
+    paint(head(i + 1, q.section) + '<h2 class="q-title" tabindex="-1" data-focus>' + esc(q.text) + '</h2><div class="scale' + (q.extra ? ' long' : '') + '" role="group" aria-label="' + esc(q.text) + '">' + opts + '</div>' + navRow(cur ? '' : 'اختر تقديرك للمتابعة'));
     stage.querySelectorAll('.opt').forEach(function (b) {
       b.onclick = function () { pick(q.id, +b.dataset.v, b); };
     });
@@ -156,21 +157,23 @@
     step = n;
     progress();
     if (step === 0) welcome();
-    else if (step <= S.RATED.length) rated(step - 1);
-    else if (step === S.RATED.length + 1) recommend();
+    else if (step <= QS.length) rated(step - 1);
+    else if (step === QS.length + 1) recommend();
     else comments();
   }
 
   function submit() {
-    var missing = S.RATED.filter(function (q) { return !answers[q.id]; });
+    var missing = QS.filter(function (q) { return !answers[q.id]; });
     if (missing.length || !answers.rec) {
-      var idx = missing.length ? S.RATED.indexOf(missing[0]) + 1 : S.RATED.length + 1;
+      var idx = missing.length ? QS.indexOf(missing[0]) + 1 : QS.length + 1;
       toast('فاتك سؤال — نعيدك إليه'); go(idx); return;
     }
     if ($('hp').value) { thanks(); return; } // حماية من الرسائل الآلية
     var btn = $('send'); btn.disabled = true; btn.innerHTML = '<span class="spinner" style="width:20px;height:20px;border-width:2.5px;border-color:rgba(0,0,0,.15);border-top-color:#2b2003"></span> جارٍ الإرسال';
     var payload = {};
-    S.RATED.forEach(function (q) { payload[q.id] = answers[q.id]; });
+    var ex = [];
+    QS.forEach(function (q) { if (q.extra) ex[q.idx] = answers[q.id]; else payload[q.id] = answers[q.id]; });
+    if (ex.length) payload.extra = ex;
     payload.rec = answers.rec;
     S.TEXTS.forEach(function (t) { payload[t.id] = String(answers[t.id] || '').trim().slice(0, 600); });
     S.api('submit', { course: course.id, answers: payload }).then(function (r) {
@@ -186,7 +189,7 @@
 
   document.addEventListener('keydown', function (e) {
     if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
-    if (step >= 1 && step <= S.RATED.length && /^[1-4]$/.test(e.key)) {
+    if (step >= 1 && step <= QS.length && /^[1-4]$/.test(e.key)) {
       var b = stage.querySelector('.opt[data-v="' + e.key + '"]'); if (b) b.click();
     }
   });
@@ -199,6 +202,9 @@
   S.api('course', { id: id }).then(function (r) {
     if (!r.ok) { stateMsg('لم نجد هذه الدورة', S.errText(r.error)); return; }
     course = r.course;
+    QS = S.questionsFor(course);
+    TOTAL_Q = QS.length + 1;
+    LAST = QS.length + 2;
     fillCourse();
     if (!course.active) { stateMsg('انتهى وقت التقييم', 'أُغلق استقبال التقييمات لهذه الدورة. شكراً لاهتمامك.'); return; }
     if (S.store.get('sana_done_' + course.id) && !/[?&]again/.test(location.search)) { thanks(true); return; }
