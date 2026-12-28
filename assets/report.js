@@ -197,7 +197,7 @@
           '<div class="kpis">' +
             '<div class="kpi hl"><span>ينصحون غيرهم بالدورة</span><b class="num">' + pct(A.recPct) + '</b></div>' +
             '<div class="kpi"><span>تقييم أداء المدرب</span><b class="num">' + pct(A.trainer) + '</b></div>' +
-            '<div class="kpi"><span>' + (A.hasExtra ? 'تقييم الدورة وأسئلتها الخاصة' : 'تقييم الدورة') + '</span><b class="num">' + pct(A.hasExtra ? groupPct(A, ['benefit', 'course']) : A.benefit) + '</b></div>' +
+            '<div class="kpi"><span>تقييم الدورة</span><b class="num">' + pct(A.benefit) + '</b></div>' +
             '<div class="kpi"><span>نسبة إجابات «ممتاز»</span><b class="num">' + pct(A.excellentShare) + '</b></div>' +
           '</div></div>'),
       blk('<h3 class="h3">البنود مرتّبة من الأعلى <small>النسبة من ' + num('100%') + '</small></h3>', 'keep-next'),
@@ -223,8 +223,7 @@
       var its = A.items.filter(function (i) { return i.section === s.id; });
       if (!its.length) return;
       var gp = A[s.id];
-      itemBlocks.push(blk('<div class="grp">' + esc(s.title) + '<span>' + num(pct(gp)) + ' · ' + S.grade(gp) + '</span></div>' +
-        (s.id === 'course' ? '<p class="grp-note">المقياس: بدرجة كبيرة جداً (ممتاز) · بدرجة كبيرة (جيد جداً) · بدرجة متوسطة (جيد) · بدرجة ضعيفة (ضعيف)</p>' : ''), 'keep-next'));
+      itemBlocks.push(blk('<div class="grp">' + esc(s.title) + '<span>' + num(pct(gp)) + ' · ' + S.grade(gp) + '</span></div>', 'keep-next'));
       its.forEach(function (i) { itemBlocks.push(itemRow(i)); });
     });
     var R = A.rec;
@@ -260,7 +259,7 @@
     apxBlocks.push(blk(trow(['المجموع', num(T[4]), num(T[3]), num(T[2]), num(T[1]), num(pct(A.overall)), S.grade(A.overall)], 'tfoot')));
     apxBlocks.push(blk('<p class="note">طريقة الحساب: ممتاز = 4 نقاط، جيد جداً = 3، جيد = 2، ضعيف = 1. النسبة = مجموع النقاط ÷ أعلى مجموع ممكن. ' +
         'التقدير: ممتاز من 85% فأكثر، جيد جداً من 75%، جيد من 60%، وضعيف أقل من ذلك.' +
-        (A.hasExtra ? ' في الأسئلة الخاصة بالدورة: بدرجة كبيرة جداً = 4، بدرجة كبيرة = 3، بدرجة متوسطة = 2، بدرجة ضعيفة = 1.' : '') + '</p>'));
+        '</p>'));
     apxBlocks.push(blk('<div class="thanks">شكراً للمشاركين على وقتهم وصدق آرائهم.<small>' + esc(S.CFG.ORG) + '</small></div>'));
     var appendix = section('04', 'ملحق: الأعداد التفصيلية', 'عدد الإجابات لكل تقدير في كل بند.', apxBlocks);
 

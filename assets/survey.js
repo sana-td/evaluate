@@ -91,11 +91,11 @@
 
   function rated(i) {
     var q = QS[i], cur = answers[q.id];
-    var opts = (q.extra ? S.EXTRA_SCALE : S.SCALE).map(function (o, k) {
+    var opts = S.SCALE.map(function (o, k) {
       return '<button class="opt' + (cur === o.v ? ' sel' : '') + '" data-v="' + o.v + '" aria-pressed="' + (cur === o.v) + '">' +
         '<span class="kbd num">' + o.v + '</span><span class="bars"><i></i><i></i><i></i><i></i></span><span class="lbl">' + o.label + '</span></button>';
     }).join('');
-    paint(head(i + 1, q.section) + '<h2 class="q-title" tabindex="-1" data-focus>' + esc(q.text) + '</h2><div class="scale' + (q.extra ? ' long' : '') + '" role="group" aria-label="' + esc(q.text) + '">' + opts + '</div>' + navRow(cur ? '' : 'اختر تقديرك للمتابعة'));
+    paint(head(i + 1, q.section) + '<h2 class="q-title" tabindex="-1" data-focus>' + esc(q.text) + '</h2><div class="scale" role="group" aria-label="' + esc(q.text) + '">' + opts + '</div>' + navRow(cur ? '' : 'اختر تقديرك للمتابعة'));
     stage.querySelectorAll('.opt').forEach(function (b) {
       b.onclick = function () { pick(q.id, +b.dataset.v, b); };
     });

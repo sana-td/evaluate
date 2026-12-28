@@ -55,7 +55,7 @@
   function questionsFor(course) {
     var asked = RATED.filter(function (q) { return !q.retired; });
     var extra = cleanExtra(course && course.extra).map(function (t, i) {
-      return { id: 'x' + (i + 1), idx: i, section: 'course', text: t, extra: true };
+      return { id: 'x' + (i + 1), idx: i, section: 'benefit', text: t, extra: true };
     });
     return asked.concat(extra);
   }
